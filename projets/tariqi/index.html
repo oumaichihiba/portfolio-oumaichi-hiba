@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tariqi - Your Future, Your Path, Your Choice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tariqi-blue': '#1e3a5f',
+                        'tariqi-blue-light': '#2d5a8f',
+                        'tariqi-orange': '#f97316',
+                        'tariqi-orange-light': '#fb923c',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 25%, #fdba74 50%, #fb923c 75%, #f97316 100%);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .dark .glass-effect {
+            background: rgba(24, 24, 24, 0.95);
+        }
+
+        .chat-message {
+            max-width: 85%;
+        }
+
+        .bot-message {
+            background: #f3f4f6;
+            border-radius: 1rem 1rem 1rem 0.25rem;
+        }
+
+        .dark .bot-message {
+            background: #374151;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #fb923c, #f97316);
+            color: white;
+            border-radius: 1rem 1rem 0.25rem 1rem;
+        }
+
+        .typing-indicator span {
+            animation: blink 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        }
+
+        .dark input:focus, .dark textarea:focus, .dark select:focus {
+            border-color: #fb923c;
+            box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.1);
+        }
+
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+
+        .feature-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .feature-card:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #fb923c, #f97316);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors">
+
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="screen active">
+        <div class="gradient-bg min-h-screen flex flex-col items-center justify-between p-6 pb-8">
+            <div class="flex-1 flex flex-col items-center justify-center text-center">
+                <div class="fade-in">
+                    <img src="logo.png"
+                         alt="Tariqi Logo"
+                         class="w-48 h-48 mx-auto mb-8 drop-shadow-2xl">
+
+                    <h1 class="text-4xl font-bold text-white mb-4 drop-shadow-lg">
+                        Welcome to Tariqi
+                    </h1>
+
+                    <p class="text-xl text-white/90 mb-2 font-medium drop-shadow">
+                        Your Future. Your Path. Your Choice.
+                    </p>
+
+                    <p class="text-base text-white/80 max-w-md mx-auto mb-8 drop-shadow">
+                        Your personal orientation coach to explore careers, find schools, and shape your future
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-full max-w-sm space-y-4 fade-in">
+                <button onclick="showScreen('signInScreen')"
+                        class="w-full bg-white text-tariqi-orange font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all text-lg">
+                    Sign In
+                </button>
+                <button onclick="showScreen('signUpScreen')"
+                        class="w-full bg-tariqi-blue text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all text-lg">
+                    Create Account
+                </button>
+                <button onclick="skipToHome()"
+                        class="w-full text-white/90 font-medium py-3 px-6 rounded-xl text-base underline">
+                    Continue as Guest
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign In Screen -->
+    <div id="signInScreen" class="screen">
+        <div class="gradient-bg min-h-screen p-6">
+            <div class="max-w-md mx-auto">
+                <button onclick="showScreen('welcomeScreen')" class="text-white mb-8 flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+
+                <div class="glass-effect rounded-3xl shadow-2xl p-8">
+                    <img src="logo.png"
+                         alt="Tariqi Logo"
+                         class="w-32 h-32 mx-auto mb-6">
+
+                    <h2 class="text-2xl font-bold text-center mb-2 text-tariqi-blue dark:text-white">Sign In</h2>
+                    <p class="text-center text-gray-600 dark:text-gray-400 mb-8">Welcome back! Let's continue your journey</p>
+
+                    <form onsubmit="handleSignIn(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Email or Username</label>
+                            <input type="text"
+                                   id="signInEmail"
+                                   class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white"
+                                   placeholder="Enter your email or username"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Password</label>
+                            <input type="password"
+                                   id="signInPassword"
+                                   class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white"
+                                   placeholder="Enter your password"
+                                   required>
+                        </div>
+
+                        <div class="flex items-center justify-between text-sm">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" class="rounded">
+                                <span class="text-gray-600 dark:text-gray-400">Remember me</span>
+                            </label>
+                            <a href="#" class="text-tariqi-orange hover:underline">Forgot Password?</a>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full btn-primary text-white font-semibold py-4 px-6 rounded-xl shadow-lg text-lg">
+                            Sign In
+                        </button>
+                    </form>
+
+                    <p class="text-center mt-6 text-sm text-gray-600 dark:text-gray-400">
+                        Don't have an account?
+                        <button onclick="showScreen('signUpScreen')" class="text-tariqi-orange hover:underline font-medium">Sign Up</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Up Screen -->
+    <div id="signUpScreen" class="screen">
+        <div class="gradient-bg min-h-screen p-6">
+            <div class="max-w-md mx-auto">
+                <button onclick="showScreen('welcomeScreen')" class="text-white mb-8 flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+
+                <div class="glass-effect rounded-3xl shadow-2xl p-8">
+                    <img src="logo.png"
+                         alt="Tariqi Logo"
+                         class="w-32 h-32 mx-auto mb-6">
+
+                    <h2 class="text-2xl font-bold text-center mb-2 text-tariqi-blue dark:text-white">Create Account</h2>
+                    <p class="text-center text-gray-600 dark:text-gray-400 mb-8">Start your journey with Tariqi</p>
+
+                    <form onsubmit="handleSignUp(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Full Name</label>
+                            <input type="text"
+                                   id="signUpName"
+                                   class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white"
+                                   placeholder="Enter your full name"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Email</label>
+                            <input type="email"
+                                   id="signUpEmail"
+                                   class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white"
+                                   placeholder="Enter your email"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Password</label>
+                            <input type="password"
+                                   id="signUpPassword"
+                                   class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white"
+                                   placeholder="Create a password"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Grade Level</label>
+                            <select class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white"
+                                    id="signUpGrade"
+                                    required>
+                                <option value="">Select your grade</option>
+                                <option value="1bac">1ère Bac</option>
+                                <option value="2bac">2ème Bac</option>
+                                <option value="graduate">Graduate</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full btn-primary text-white font-semibold py-4 px-6 rounded-xl shadow-lg text-lg">
+                            Create Account
+                        </button>
+                    </form>
+
+                    <p class="text-center mt-6 text-sm text-gray-600 dark:text-gray-400">
+                        Already have an account?
+                        <button onclick="showScreen('signInScreen')" class="text-tariqi-orange hover:underline font-medium">Sign In</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Home Dashboard -->
+    <div id="homeScreen" class="screen">
+        <div class="gradient-bg pb-24">
+            <!-- Header -->
+            <div class="p-6 pb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <img src="logo.png"
+                             alt="Tariqi"
+                             class="w-12 h-12">
+                        <div>
+                            <h1 class="text-xl font-bold text-white">Tariqi</h1>
+                            <p class="text-sm text-white/80" id="userGreeting">Welcome back!</p>
+                        </div>
+                    </div>
+                    <button onclick="showScreen('settingsScreen')" class="text-white">
+                        <i class="fas fa-cog text-2xl"></i>
+                    </button>
+                </div>
+
+                <div class="glass-effect rounded-2xl p-5 shadow-xl">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-12 h-12 bg-gradient-to-br from-tariqi-orange to-tariqi-orange-light rounded-full flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-tariqi-blue dark:text-white">Your Progress</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Keep exploring your future!</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-2">
+                        <div class="progress-bar bg-gradient-to-r from-tariqi-orange to-tariqi-orange-light h-2 rounded-full"
+                             style="width: 35%"></div>
+                    </div>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">35% Complete - Continue your orientation journey</p>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="px-6 grid grid-cols-2 gap-4 mb-6">
+                <!-- Orientation Test -->
+                <div onclick="showScreen('orientationScreen')"
+                     class="feature-card glass-effect rounded-2xl p-5 shadow-lg cursor-pointer">
+                    <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-tariqi-blue rounded-2xl flex items-center justify-center mb-3">
+                        <i class="fas fa-clipboard-list text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-tariqi-blue dark:text-white mb-1">Orientation Test</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">Discover your path</p>
+                </div>
+
+                <!-- School Finder -->
+                <div onclick="showScreen('schoolFinderScreen')"
+                     class="feature-card glass-effect rounded-2xl p-5 shadow-lg cursor-pointer">
+                    <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-green-700 rounded-2xl flex items-center justify-center mb-3">
+                        <i class="fas fa-university text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-tariqi-blue dark:text-white mb-1">School Finder</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">Find your school</p>
+                </div>
+
+                <!-- AI Chatbot -->
+                <div onclick="showScreen('chatbotScreen')"
+                     class="feature-card glass-effect rounded-2xl p-5 shadow-lg cursor-pointer">
+                    <div class="w-14 h-14 bg-gradient-to-br from-tariqi-orange to-tariqi-orange-light rounded-2xl flex items-center justify-center mb-3">
+                        <i class="fas fa-comments text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-tariqi-blue dark:text-white mb-1">AI Coach</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">Ask anything</p>
+                </div>
+
+                <!-- Career Explorer -->
+                <div onclick="showScreen('careerScreen')"
+                     class="feature-card glass-effect rounded-2xl p-5 shadow-lg cursor-pointer">
+                    <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-purple-700 rounded-2xl flex items-center justify-center mb-3">
+                        <i class="fas fa-briefcase text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-tariqi-blue dark:text-white mb-1">Career Explorer</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">Explore careers</p>
+                </div>
+
+                <!-- Application Tracker -->
+                <div onclick="showScreen('trackerScreen')"
+                     class="feature-card glass-effect rounded-2xl p-5 shadow-lg cursor-pointer">
+                    <div class="w-14 h-14 bg-gradient-to-br from-red-500 to-red-700 rounded-2xl flex items-center justify-center mb-3">
+                        <i class="fas fa-calendar-check text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-tariqi-blue dark:text-white mb-1">App Tracker</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">Track deadlines</p>
+                </div>
+
+                <!-- Community -->
+                <div onclick="showCommunity()"
+                     class="feature-card glass-effect rounded-2xl p-5 shadow-lg cursor-pointer">
+                    <div class="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-700 rounded-2xl flex items-center justify-center mb-3">
+                        <i class="fas fa-users text-white text-2xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-tariqi-blue dark:text-white mb-1">Community</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">Connect & learn</p>
+                </div>
+            </div>
+
+            <!-- Quick Tips -->
+            <div class="px-6">
+                <h3 class="text-white font-semibold mb-3">Quick Tips</h3>
+                <div class="glass-effect rounded-2xl p-5 shadow-lg">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-lightbulb text-tariqi-orange text-xl mt-1"></i>
+                        <div>
+                            <h4 class="font-semibold text-tariqi-blue dark:text-white mb-1">Start with the Orientation Test</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Take our AI-powered test to discover careers that match your interests and skills.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="fixed bottom-0 left-0 right-0 glass-effect border-t border-gray-200 dark:border-gray-700">
+            <div class="flex justify-around items-center py-3 px-6">
+                <button onclick="showScreen('homeScreen')" class="flex flex-col items-center gap-1 text-tariqi-orange">
+                    <i class="fas fa-home text-xl"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </button>
+                <button onclick="showScreen('chatbotScreen')" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400">
+                    <i class="fas fa-comments text-xl"></i>
+                    <span class="text-xs">AI Coach</span>
+                </button>
+                <button onclick="showScreen('trackerScreen')" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400">
+                    <i class="fas fa-calendar text-xl"></i>
+                    <span class="text-xs">Tracker</span>
+                </button>
+                <button onclick="showScreen('settingsScreen')" class="flex flex-col items-center gap-1 text-gray-500 dark:text-gray-400">
+                    <i class="fas fa-user text-xl"></i>
+                    <span class="text-xs">Profile</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orientation Test Screen -->
+    <div id="orientationScreen" class="screen">
+        <div class="min-h-screen bg-white dark:bg-gray-900 pb-6">
+            <div class="bg-gradient-to-r from-tariqi-blue to-tariqi-blue-light text-white p-6 pb-8 rounded-b-3xl">
+                <button onclick="showScreen('homeScreen')" class="mb-6 flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h1 class="text-3xl font-bold mb-2">Orientation Test</h1>
+                <p class="text-white/90">Discover your ideal academic and career path</p>
+            </div>
+
+            <div class="p-6 max-w-2xl mx-auto">
+                <div id="orientationContent">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-6">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-16 h-16 bg-gradient-to-br from-tariqi-orange to-tariqi-orange-light rounded-full flex items-center justify-center">
+                                <i class="fas fa-brain text-white text-2xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-tariqi-blue dark:text-white">AI-Powered Assessment</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Personalized recommendations</p>
+                            </div>
+                        </div>
+
+                        <p class="text-gray-700 dark:text-gray-300 mb-6">
+                            Our AI-powered orientation test analyzes your interests, skills, and goals to provide personalized career and academic recommendations tailored just for you.
+                        </p>
+
+                        <div class="space-y-4 mb-6">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span class="text-sm text-gray-700 dark:text-gray-300">15-20 minutes to complete</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span class="text-sm text-gray-700 dark:text-gray-300">Personalized career matches</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span class="text-sm text-gray-700 dark:text-gray-300">School & program recommendations</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span class="text-sm text-gray-700 dark:text-gray-300">Skills development roadmap</span>
+                            </div>
+                        </div>
+
+                        <button onclick="startOrientationTest()"
+                                class="w-full btn-primary text-white font-semibold py-4 px-6 rounded-xl shadow-lg text-lg">
+                            <i class="fas fa-play-circle mr-2"></i> Start Test
+                        </button>
+                    </div>
+
+                    <div class="bg-blue-50 dark:bg-gray-800 rounded-2xl p-5 border border-blue-200 dark:border-gray-700">
+                        <h4 class="font-semibold text-tariqi-blue dark:text-white mb-2 flex items-center gap-2">
+                            <i class="fas fa-info-circle"></i> What to Expect
+                        </h4>
+                        <ul class="text-sm text-gray-700 dark:text-gray-300 space-y-2">
+                            <li>• Questions about your interests and passions</li>
+                            <li>• Assessment of your strengths and skills</li>
+                            <li>• Your career and life goals</li>
+                            <li>• Learning style preferences</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="testResults" style="display: none;">
+                    <!-- Results will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- School Finder Screen -->
+    <div id="schoolFinderScreen" class="screen">
+        <div class="min-h-screen bg-white dark:bg-gray-900 pb-6">
+            <div class="bg-gradient-to-r from-green-600 to-green-700 text-white p-6 pb-8 rounded-b-3xl">
+                <button onclick="showScreen('homeScreen')" class="mb-6 flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h1 class="text-3xl font-bold mb-2">School Finder</h1>
+                <p class="text-white/90">Discover universities and programs</p>
+            </div>
+
+            <div class="p-6 max-w-2xl mx-auto">
+                <div class="mb-6">
+                    <input type="text"
+                           id="schoolSearch"
+                           placeholder="Search schools, programs, or cities..."
+                           class="w-full px-4 py-4 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white shadow-md">
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 mb-6">
+                    <select class="px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white">
+                        <option value="">Field of Study</option>
+                        <option value="engineering">Engineering</option>
+                        <option value="medicine">Medicine & Health</option>
+                        <option value="business">Business & Management</option>
+                        <option value="science">Sciences</option>
+                        <option value="arts">Arts & Humanities</option>
+                        <option value="it">IT & Computer Science</option>
+                    </select>
+
+                    <select class="px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white">
+                        <option value="">City</option>
+                        <option value="casablanca">Casablanca</option>
+                        <option value="rabat">Rabat</option>
+                        <option value="marrakech">Marrakech</option>
+                        <option value="fes">Fès</option>
+                        <option value="tangier">Tangier</option>
+                        <option value="agadir">Agadir</option>
+                    </select>
+                </div>
+
+                <button onclick="searchSchools()"
+                        class="w-full btn-primary text-white font-semibold py-4 px-6 rounded-xl shadow-lg text-lg mb-6">
+                    <i class="fas fa-search mr-2"></i> Search Schools
+                </button>
+
+                <div id="schoolResults">
+                    <!-- Popular Schools -->
+                    <h3 class="font-semibold text-lg mb-4 text-gray-900 dark:text-white">Popular Schools</h3>
+
+                    <div class="space-y-4">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-start gap-4">
+                                <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-university text-white text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-tariqi-blue dark:text-white mb-1">Al Akhawayn University</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Ifrane • Private • English</p>
+                                    <div class="flex flex-wrap gap-2 mb-3">
+                                        <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded-lg">Engineering</span>
+                                        <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded-lg">Business</span>
+                                    </div>
+                                    <button onclick="viewSchoolDetails('Al Akhawayn')"
+                                            class="text-sm text-tariqi-orange font-medium hover:underline">
+                                        View Details <i class="fas fa-arrow-right ml-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-start gap-4">
+                                <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-green-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-university text-white text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-tariqi-blue dark:text-white mb-1">Mohammed V University</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Rabat • Public • French/Arabic</p>
+                                    <div class="flex flex-wrap gap-2 mb-3">
+                                        <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded-lg">Sciences</span>
+                                        <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded-lg">Medicine</span>
+                                    </div>
+                                    <button onclick="viewSchoolDetails('Mohammed V')"
+                                            class="text-sm text-tariqi-orange font-medium hover:underline">
+                                        View Details <i class="fas fa-arrow-right ml-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-start gap-4">
+                                <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-purple-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-university text-white text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-tariqi-blue dark:text-white mb-1">ENSA - National School of Applied Sciences</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Multiple Cities • Public • French</p>
+                                    <div class="flex flex-wrap gap-2 mb-3">
+                                        <span class="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 text-xs rounded-lg">Engineering</span>
+                                    </div>
+                                    <button onclick="viewSchoolDetails('ENSA')"
+                                            class="text-sm text-tariqi-orange font-medium hover:underline">
+                                        View Details <i class="fas fa-arrow-right ml-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chatbot Screen -->
+    <div id="chatbotScreen" class="screen">
+        <div class="min-h-screen bg-white dark:bg-gray-900 flex flex-col">
+            <div class="bg-gradient-to-r from-tariqi-orange to-tariqi-orange-light text-white p-6 pb-6 rounded-b-3xl flex-shrink-0">
+                <button onclick="showScreen('homeScreen')" class="mb-4 flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">AI Orientation Coach</h1>
+                        <p class="text-sm text-white/90">Ask me anything about your future</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex gap-2">
+                    <button onclick="setChatLanguage('en')"
+                            class="px-3 py-1 rounded-lg text-sm bg-white/20 hover:bg-white/30 transition-colors"
+                            id="langEn">English</button>
+                    <button onclick="setChatLanguage('fr')"
+                            class="px-3 py-1 rounded-lg text-sm bg-white/20 hover:bg-white/30 transition-colors"
+                            id="langFr">Français</button>
+                    <button onclick="setChatLanguage('ar')"
+                            class="px-3 py-1 rounded-lg text-sm bg-white/20 hover:bg-white/30 transition-colors"
+                            id="langAr">العربية</button>
+                </div>
+            </div>
+
+            <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-4">
+                <div class="chat-message bot-message p-4">
+                    <p class="text-sm text-gray-700 dark:text-gray-300">
+                        <strong class="text-tariqi-orange">Tariqi AI:</strong> Hello! I'm your personal orientation coach. I can help you with:
+                    </p>
+                    <ul class="mt-2 text-sm text-gray-700 dark:text-gray-300 space-y-1 ml-4">
+                        <li>• Career exploration and recommendations</li>
+                        <li>• University and program information</li>
+                        <li>• Skills development advice</li>
+                        <li>• Application requirements and deadlines</li>
+                        <li>• Scholarship opportunities</li>
+                    </ul>
+                    <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">What would you like to know?</p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex-shrink-0">
+                <div class="flex gap-2 mb-3 overflow-x-auto pb-2">
+                    <button onclick="sendQuickMessage('What careers match my interests?')"
+                            class="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-full text-sm whitespace-nowrap hover:bg-gray-200 dark:hover:bg-gray-700">
+                        Career matches
+                    </button>
+                    <button onclick="sendQuickMessage('Tell me about engineering schools in Morocco')"
+                            class="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-full text-sm whitespace-nowrap hover:bg-gray-200 dark:hover:bg-gray-700">
+                        Engineering schools
+                    </button>
+                    <button onclick="sendQuickMessage('How do I apply to university?')"
+                            class="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-full text-sm whitespace-nowrap hover:bg-gray-200 dark:hover:bg-gray-700">
+                        Application help
+                    </button>
+                </div>
+
+                <form onsubmit="sendChatMessage(event)" class="flex gap-2">
+                    <input type="text"
+                           id="chatInput"
+                           placeholder="Type your question..."
+                           class="flex-1 px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white">
+                    <button type="submit"
+                            class="btn-primary text-white p-3 rounded-xl w-12 h-12 flex items-center justify-center">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Career Explorer Screen -->
+    <div id="careerScreen" class="screen">
+        <div class="min-h-screen bg-white dark:bg-gray-900 pb-6">
+            <div class="bg-gradient-to-r from-purple-600 to-purple-700 text-white p-6 pb-8 rounded-b-3xl">
+                <button onclick="showScreen('homeScreen')" class="mb-6 flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h1 class="text-3xl font-bold mb-2">Career Explorer</h1>
+                <p class="text-white/90">Explore career paths and opportunities</p>
+            </div>
+
+            <div class="p-6 max-w-2xl mx-auto">
+                <div class="mb-6">
+                    <input type="text"
+                           id="careerSearch"
+                           placeholder="Search careers..."
+                           class="w-full px-4 py-4 text-base border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 dark:text-white shadow-md">
+                </div>
+
+                <h3 class="font-semibold text-lg mb-4 text-gray-900 dark:text-white">Popular Career Paths</h3>
+
+                <div class="space-y-4">
+                    <div onclick="viewCareerDetails('Software Engineer')"
+                         class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-lg transition-shadow">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-laptop-code text-white text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-tariqi-blue dark:text-white mb-1">Software Engineer</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Technology & IT</p>
+                                <div class="flex items-center gap-4 text-sm mb-2">
+                                    <span class="text-green-600 dark:text-green-400 font-semibold">
+                                        <i class="fas fa-coins mr-1"></i> 8,000-25,000 MAD/month
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded-lg">Coding</span>
+                                    <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded-lg">Problem Solving</span>
+                                    <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded-lg">Teamwork</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="viewCareerDetails('Doctor')"
+                         class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-lg transition-shadow">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 bg-gradient-to-br from-red-500 to-red-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-user-md text-white text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-tariqi-blue dark:text-white mb-1">Doctor (Physician)</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Healthcare & Medicine</p>
+                                <div class="flex items-center gap-4 text-sm mb-2">
+                                    <span class="text-green-600 dark:text-green-400 font-semibold">
+                                        <i class="fas fa-coins mr-1"></i> 15,000-40,000+ MAD/month
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-2 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 text-xs rounded-lg">Medicine</span>
+                                    <span class="px-2 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 text-xs rounded-lg">Empathy</span>
+                                    <span class="px-2 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 text-xs rounded-lg">Critical Thinking</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="viewCareerDetails('Business Manager')"
+                         class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-lg transition-shadow">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-green-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-chart-line text-white text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-tariqi-blue dark:text-white mb-1">Business Manager</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Business & Finance</p>
+                                <div class="flex items-center gap-4 text-sm mb-2">
+                                    <span class="text-green-600 dark:text-green-400 font-semibold">
+                                        <i class="fas fa-coins mr-1"></i> 10,000-30,000 MAD/month
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded-lg">Leadership</span>
+                                    <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded-lg">Strategy</span>
+                                    <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded-lg">Communication</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="viewCareerDetails('Architect')"
+                         class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border border-gray-200 dark:border-gray-700 cursor-pointer hover:shadow-lg transition-shadow">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 bg-gradient-to-br from-yellow-500 to-yellow-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-drafting-compass text-white text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-tariqi-blue dark:text-white mb-1">Architect</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Design & Engineering</p>
+                                <div class="flex items-center gap-4 text-sm mb-2">
+                                    <span class="text-green-600 dark:text-green-400 font-semibold">
+                                        <i class="fas fa-coins mr-1"></i> 7,000-20,000 MAD/month
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 text-xs rounded-lg">Creativity</span>
+                                    <span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 text-xs rounded-lg">Design</span>
+                                    <span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 text-xs rounded-lg">Technical Skills</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Tracker Screen -->
+    <div id="trackerScreen" class="screen">
+        <div class="min-h-screen bg-white dark:bg-gray-900 pb-24">
+            <div class="bg-gradient-to-r from-red-600 to-red-700 text-white p-6 pb-8 rounded-b-3xl">
+                <button onclick="showScreen('homeScreen')" class="mb-6 flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h1 class="text-3xl font-bold mb-2">Application Tracker</h1>
+                <p class="text-white/90">Track your deadlines and opportunities</p>
+            </div>
+
+            <div class="p-6 max-w-2xl mx-auto">
+                <button onclick="addNewApplication()"
+                        class="w-full btn-primary text-white font-semibold py-4 px-6 rounded-xl shadow-lg text-lg mb-6">
+                    <i class="fas fa-plus-circle mr-2"></i> Add New Application
+                </button>
+
+                <div id="applicationsList">
+                    <h3 class="font-semibold text-lg mb-4 text-gray-900 dark:text-white">Upcoming Deadlines</h3>
+
+                    <div class="space-y-4">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border-l-4 border-red-500">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <h4 class="font-bold text-tariqi-blue dark:text-white">Al Akhawayn University</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Computer Science Program</p>
+                                </div>
+                                <span class="px-3 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 text-xs rounded-full font-semibold">
+                                    7 days left
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mb-3">
+                                <i class="fas fa-calendar"></i>
+                                <span>Deadline: March 15, 2024</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="px-4 py-2 bg-tariqi-orange text-white rounded-lg text-sm font-medium hover:bg-tariqi-orange-light">
+                                    View Details
+                                </button>
+                                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium">
+                                    Mark Complete
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border-l-4 border-yellow-500">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <h4 class="font-bold text-tariqi-blue dark:text-white">Excellence Scholarship</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Ministry of Education</p>
+                                </div>
+                                <span class="px-3 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 text-xs rounded-full font-semibold">
+                                    14 days left
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mb-3">
+                                <i class="fas fa-calendar"></i>
+                                <span>Deadline: March 22, 2024</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="px-4 py-2 bg-tariqi-orange text-white rounded-lg text-sm font-medium hover:bg-tariqi-orange-light">
+                                    View Details
+                                </button>
+                                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium">
+                                    Mark Complete
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border-l-4 border-green-500">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <h4 class="font-bold text-tariqi-blue dark:text-white">ENSA Marrakech</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Software Engineering</p>
+                                </div>
+                                <span class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs rounded-full font-semibold">
+                                    1 month left
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mb-3">
+                                <i class="fas fa-calendar"></i>
+                                <span>Deadline: April 8, 2024</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="px-4 py-2 bg-tariqi-orange text-white rounded-lg text-sm font-medium hover:bg-tariqi-orange-light">
+                                    View Details
+                                </button>
+                                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium">
+                                    Mark Complete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settingsScreen" class="screen">
+        <div class="min-h-screen bg-white dark:bg-gray-900 pb-24">
+            <div class="bg-gradient-to-r from-tariqi-blue to-tariqi-blue-light text-white p-6 pb-8 rounded-b-3xl">
+                <button onclick="showScreen('homeScreen')" class="mb-6 flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <div class="flex items-center gap-4">
+                    <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-white text-3xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">Profile & Settings</h1>
+                        <p class="text-white/90" id="settingsUsername">Guest User</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 max-w-2xl mx-auto space-y-6">
+                <!-- Account Section -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-md overflow-hidden">
+                    <h3 class="px-5 py-4 font-semibold text-tariqi-blue dark:text-white border-b border-gray-200 dark:border-gray-700">
+                        Account Settings
+                    </h3>
+                    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <button onclick="editProfile()" class="w-full px-5 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-750">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-user-edit text-tariqi-orange"></i>
+                                <span class="text-gray-900 dark:text-white">Edit Profile</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        <button class="w-full px-5 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-750">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-bell text-tariqi-orange"></i>
+                                <span class="text-gray-900 dark:text-white">Notifications</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        <button class="w-full px-5 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-750">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-shield-alt text-tariqi-orange"></i>
+                                <span class="text-gray-900 dark:text-white">Privacy & Security</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preferences Section -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-md overflow-hidden">
+                    <h3 class="px-5 py-4 font-semibold text-tariqi-blue dark:text-white border-b border-gray-200 dark:border-gray-700">
+                        Preferences
+                    </h3>
+                    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <div class="px-5 py-4 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-language text-tariqi-orange"></i>
+                                <span class="text-gray-900 dark:text-white">Language</span>
+                            </div>
+                            <select class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm">
+                                <option value="en">English</option>
+                                <option value="fr">Français</option>
+                                <option value="ar">العربية</option>
+                            </select>
+                        </div>
+                        <div class="px-5 py-4 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-moon text-tariqi-orange"></i>
+                                <span class="text-gray-900 dark:text-white">Dark Mode</span>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" onchange="toggleDarkMode()">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-tariqi-orange"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Support Section -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-md overflow-hidden">
+                    <h3 class="px-5 py-4 font-semibold text-tariqi-blue dark:text-white border-b border-gray-200 dark:border-gray-700">
+                        Support
+                    </h3>
+                    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <button class="w-full px-5 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-750">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-question-circle text-tariqi-orange"></i>
+                                <span class="text-gray-900 dark:text-white">Help Center</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        <button class="w-full px-5 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-750">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-envelope text-tariqi-orange"></i>
+                                <span class="text-gray-900 dark:text-white">Contact Us</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                        <button class="w-full px-5 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-750">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-info-circle text-tariqi-orange"></i>
+                                <span class="text-gray-900 dark:text-white">About Tariqi</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="handleSignOut()"
+                        class="w-full bg-red-500 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:bg-red-600">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Sign Out
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="customModal" class="modal">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-2xl max-w-sm w-full mx-4">
+            <h3 id="modalTitle" class="text-xl font-bold text-tariqi-blue dark:text-white mb-4"></h3>
+            <p id="modalMessage" class="text-gray-700 dark:text-gray-300 mb-6"></p>
+            <div id="modalButtons" class="flex justify-end gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // State management
+        let currentUser = null;
+        let chatLanguage = 'en';
+        let chatHistory = [];
+        let chatResponsesByMessageId = {};
+
+        // Screen navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function skipToHome() {
+            currentUser = { name: 'Guest', isGuest: true };
+            showScreen('homeScreen');
+        }
+
+        // Custom modal functions
+        function showAlert(message, title = 'Notification') {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('customModal');
+                document.getElementById('modalTitle').textContent = title;
+                document.getElementById('modalMessage').textContent = message;
+
+                const buttons = document.getElementById('modalButtons');
+                buttons.innerHTML = `
+                    <button onclick="closeModal(); resolve()"
+                            class="px-6 py-2 bg-tariqi-orange text-white rounded-lg font-medium hover:bg-tariqi-orange-light">
+                        OK
+                    </button>
+                `;
+
+                modal.classList.add('active');
+                window.resolve = resolve;
+            });
+        }
+
+        function showConfirm(message, title = 'Confirm') {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('customModal');
+                document.getElementById('modalTitle').textContent = title;
+                document.getElementById('modalMessage').textContent = message;
+
+                const buttons = document.getElementById('modalButtons');
+                buttons.innerHTML = `
+                    <button onclick="closeModal(); window.confirmResolve(false)"
+                            class="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-medium hover:bg-gray-300 dark:hover:bg-gray-600">
+                        Cancel
+                    </button>
+                    <button onclick="closeModal(); window.confirmResolve(true)"
+                            class="px-6 py-2 bg-tariqi-orange text-white rounded-lg font-medium hover:bg-tariqi-orange-light">
+                        Confirm
+                    </button>
+                `;
+
+                modal.classList.add('active');
+                window.confirmResolve = resolve;
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').classList.remove('active');
+        }
+
+        // Authentication handlers
+        function handleSignIn(event) {
+            event.preventDefault();
+            const email = document.getElementById('signInEmail').value;
+            const password = document.getElementById('signInPassword').value;
+
+            // Simulate sign in
+            currentUser = {
+                name: email.split('@')[0] || email,
+                email: email,
+                isGuest: false
+            };
+
+            updateUserGreeting();
+            showScreen('homeScreen');
+            showAlert('Welcome back to Tariqi!', 'Sign In Successful');
+        }
+
+        function handleSignUp(event) {
+            event.preventDefault();
+            const name = document.getElementById('signUpName').value;
+            const email = document.getElementById('signUpEmail').value;
+            const grade = document.getElementById('signUpGrade').value;
+
+            currentUser = {
+                name: name,
+                email: email,
+                grade: grade,
+                isGuest: false
+            };
+
+            updateUserGreeting();
+            showScreen('homeScreen');
+            showAlert('Your account has been created successfully! Welcome to Tariqi.', 'Welcome!');
+        }
+
+        function handleSignOut() {
+            showConfirm('Are you sure you want to sign out?', 'Sign Out').then((confirmed) => {
+                if (confirmed) {
+                    currentUser = null;
+                    showScreen('welcomeScreen');
+                }
+            });
+        }
+
+        function updateUserGreeting() {
+            if (currentUser) {
+                const greeting = getGreeting();
+                document.getElementById('userGreeting').textContent = `${greeting}, ${currentUser.name}!`;
+                document.getElementById('settingsUsername').textContent = currentUser.email || currentUser.name;
+            }
+        }
+
+        function getGreeting() {
+            const hour = new Date().getHours();
+            if (hour < 12) return 'Good morning';
+            if (hour < 18) return 'Good afternoon';
+            return 'Good evening';
+        }
+
+        // Orientation Test
+        function startOrientationTest() {
+            const testQuestions = [
+                "What subjects do you enjoy the most in school?",
+                "Describe your ideal work environment",
+                "What are your main interests and hobbies?",
+                "What kind of impact do you want to make in your career?",
+                "What are your strongest skills?"
+            ];
+
+            const prompt = `I'm a Moroccan high school student taking an orientation test. Please ask me these questions one by one and based on my answers, provide personalized career and academic recommendations:
+
+${testQuestions.map((q, i) => `${i + 1}. ${q}`).join('\n')}
+
+Please start by asking the first question in a friendly, encouraging way.`;
+
+            showAlert('Starting your personalized orientation assessment...', 'Orientation Test').then(() => {
+                showScreen('chatbotScreen');
+                setTimeout(() => {
+                    sendAIMessage(prompt, false);
+                }, 500);
+            });
+        }
+
+        // School Finder
+        function searchSchools() {
+            const searchTerm = document.getElementById('schoolSearch').value;
+            if (!searchTerm) {
+                showAlert('Please enter a search term', 'Search Schools');
+                return;
+            }
+
+            const prompt = `@Claude-Sonnet-4.5 I'm looking for information about "${searchTerm}" schools or programs in Morocco. Please provide:
+1. Relevant schools or programs
+2. Admission requirements
+3. Application deadlines
+4. Tuition fees (if applicable)
+5. Career prospects
+
+Provide ONLY raw JSON in your response with no explanations, additional text, or code block formatting (no \`\`\`). Use this structure:
+{
+  "schools": [
+    {
+      "name": "School Name",
+      "location": "City",
+      "type": "Public/Private",
+      "programs": ["Program 1", "Program 2"],
+      "requirements": "Brief requirements",
+      "deadline": "Date or period",
+      "description": "Brief description"
+    }
+  ]
+}`;
+
+            showAlert('Searching for schools and programs...', 'School Finder').then(() => {
+                sendAIMessage(prompt, false);
+            });
+        }
+
+        function viewSchoolDetails(schoolName) {
+            const prompt = `Tell me detailed information about ${schoolName} in Morocco, including programs offered, admission requirements, tuition fees, campus life, and career prospects for graduates.`;
+
+            showScreen('chatbotScreen');
+            setTimeout(() => {
+                sendAIMessage(prompt, true);
+            }, 500);
+        }
+
+        // Career Explorer
+        function viewCareerDetails(careerName) {
+            const prompt = `Provide detailed information about the ${careerName} career in Morocco, including:
+- Job description and daily responsibilities
+- Required education and qualifications
+- Skills needed
+- Salary range in Morocco (in MAD)
+- Job outlook and growth potential
+- Recommended schools and programs in Morocco
+- Tips for getting started in this career`;
+
+            showScreen('chatbotScreen');
+            setTimeout(() => {
+                sendAIMessage(prompt, true);
+            }, 500);
+        }
+
+        // Chatbot functionality
+        function setChatLanguage(lang) {
+            chatLanguage = lang;
+
+            // Update button states
+            document.querySelectorAll('[id^="lang"]').forEach(btn => {
+                btn.classList.remove('bg-white/40');
+                btn.classList.add('bg-white/20');
+            });
+
+            const langMap = { en: 'langEn', fr: 'langFr', ar: 'langAr' };
+            document.getElementById(langMap[lang]).classList.remove('bg-white/20');
+            document.getElementById(langMap[lang]).classList.add('bg-white/40');
+
+            const messages = {
+                en: 'Language set to English. How can I help you today?',
+                fr: 'Langue définie en français. Comment puis-je vous aider aujourd\'hui?',
+                ar: 'تم تعيين اللغة إلى العربية. كيف يمكنني مساعدتك اليوم؟'
+            };
+
+            addBotMessage(messages[lang]);
+        }
+
+        function sendChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            input.value = '';
+            sendAIMessage(message, true);
+        }
+
+        function sendQuickMessage(message) {
+            sendAIMessage(message, true);
+        }
+
+        function sendAIMessage(message, showInChat) {
+            if (showInChat) {
+                addUserMessage(message);
+            }
+
+            addTypingIndicator();
+
+            const languageInstruction = {
+                en: 'Respond in English.',
+                fr: 'Réponds en français.',
+                ar: 'أجب بالعربية.'
+            };
+
+            const contextualPrompt = `You are Tariqi AI, a friendly and knowledgeable orientation coach for Moroccan high school students. You help students explore careers, find schools, and plan their academic future.
+
+${languageInstruction[chatLanguage]}
+
+Student question: ${message}
+
+Provide helpful, encouraging, and practical advice. Keep responses concise but informative.`;
+
+            if (window.Poe && window.Poe.sendUserMessage) {
+                window.Poe.sendUserMessage(`@Claude-Sonnet-4.5 ${contextualPrompt}`, {
+                    handler: 'chat-handler',
+                    stream: true,
+                    openChat: false
+                }).catch(err => {
+                    removeTypingIndicator();
+                    addBotMessage('Sorry, I encountered an error. Please try again.');
+                    console.error('Chat error:', err);
+                });
+            } else {
+                // Fallback for testing without Poe API
+                removeTypingIndicator();
+                addBotMessage('This is a demo response. The Poe AI integration will work when deployed on the Poe platform.');
+            }
+        }
+
+        // Register Poe handler for chat
+        if (window.Poe && window.Poe.registerHandler) {
+            window.Poe.registerHandler('chat-handler', (result, context) => {
+                const msg = result.responses[0];
+
+                removeTypingIndicator();
+
+                if (msg.status === 'error') {
+                    addBotMessage('Sorry, I encountered an error: ' + msg.statusText);
+                } else if (msg.status === 'incomplete') {
+                    updateOrAddBotMessage(msg.messageId, msg.content);
+                } else if (msg.status === 'complete') {
+                    updateOrAddBotMessage(msg.messageId, msg.content);
+                }
+            });
+        }
+
+        function addUserMessage(text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex justify-end';
+            messageDiv.innerHTML = `
+                <div class="chat-message user-message p-4">
+                    <p class="text-sm">${escapeHtml(text)}</p>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addBotMessage(text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex justify-start';
+
+            // Use marked.js to parse markdown if available
+            const htmlContent = window.marked ? marked.parse(text) : escapeHtml(text).replace(/\n/g, '<br>');
+
+            messageDiv.innerHTML = `
+                <div class="chat-message bot-message p-4">
+                    <div class="text-sm text-gray-700 dark:text-gray-300 prose prose-sm dark:prose-invert max-w-none">
+                        ${htmlContent}
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return messageDiv;
+        }
+
+        function updateOrAddBotMessage(messageId, text) {
+            if (!chatResponsesByMessageId[messageId]) {
+                const messageDiv = addBotMessage(text);
+                chatResponsesByMessageId[messageId] = messageDiv;
+            } else {
+                const messageDiv = chatResponsesByMessageId[messageId];
+                const htmlContent = window.marked ? marked.parse(text) : escapeHtml(text).replace(/\n/g, '<br>');
+                messageDiv.querySelector('.bot-message').innerHTML = `
+                    <div class="text-sm text-gray-700 dark:text-gray-300 prose prose-sm dark:prose-invert max-w-none">
+                        ${htmlContent}
+                    </div>
+                `;
+            }
+
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const indicator = document.createElement('div');
+            indicator.className = 'flex justify-start';
+            indicator.id = 'typingIndicator';
+            indicator.innerHTML = `
+                <div class="chat-message bot-message p-4">
+                    <div class="typing-indicator flex gap-1">
+                        <span class="w-2 h-2 bg-gray-500 rounded-full"></span>
+                        <span class="w-2 h-2 bg-gray-500 rounded-full"></span>
+                        <span class="w-2 h-2 bg-gray-500 rounded-full"></span>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(indicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Application Tracker
+        function addNewApplication() {
+            showAlert('This feature allows you to track your university and scholarship applications. Add deadlines and monitor your progress!', 'Add Application');
+        }
+
+        // Community
+        function showCommunity() {
+            showAlert('Connect with other students, find mentors, and join study groups. Coming soon!', 'Community');
+        }
+
+        // Settings
+        function editProfile() {
+            showAlert('Edit your profile information, update your interests, and manage your account settings.', 'Edit Profile');
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Tariqi app initialized');
+        });
+    </script>
+</body>
+</html>
